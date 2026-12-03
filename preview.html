@@ -41,6 +41,18 @@
     <div id="diffs"></div>
     <div id="noChanges" class="empty" hidden><strong data-i18n="No content changes needed.">No content changes needed.</strong><span data-i18n="The tags are removed in the final copy anyway.">The tags are removed in the final copy anyway.</span></div>
   </section>
+  <section id="letterPanel" class="panel">
+    <div class="section-head"><div><span class="eyebrow" data-i18n="COVER LETTER">COVER LETTER</span><h2 data-i18n="A cover letter for this ad">A cover letter for this ad</h2></div></div>
+    <p class="hint" data-i18n="The letter is drafted from the ad and the CV you chose, using the same selected requirements. Edit it before saving, and nothing is sent to the employer.">The letter is drafted from the ad and the CV you chose, using the same selected requirements. Edit it before saving, and nothing is sent to the employer.</p>
+    <div class="row"><button id="generateLetter" class="secondary" type="button" data-i18n="Write a cover letter">Write a cover letter</button><span id="letterStatus" class="status" aria-live="polite"></span></div>
+    <div id="letterError" class="error-box" hidden></div>
+    <div id="letterEditor" hidden>
+      <label for="letterText" data-i18n="Cover letter (editable)">Cover letter (editable)</label>
+      <textarea id="letterText" class="proposal-input" rows="14"></textarea>
+    </div>
+    <div class="row"><button id="copyLetter" class="secondary" type="button" hidden data-i18n="Copy the letter">Copy the letter</button><button id="saveLetter" class="secondary" type="button" hidden data-i18n="Save the letter in Google Docs">Save the letter in Google Docs</button></div>
+    <p id="letterLink" class="hint" hidden></p>
+  </section>
   <div id="createError" class="error-box" hidden></div>
   <div class="sticky-actions"><span id="templateNote" class="template-note" hidden></span><button id="create" class="primary" type="button" disabled data-i18n="Approve and create CV">Approve and create CV</button><button id="cancel" class="secondary" type="button" data-i18n="Cancel">Cancel</button></div>
   <p class="footnote" data-i18n="Only text inside tagged sections can change. All other CV text is left untouched. Skills without evidence are never added automatically.">Only text inside tagged sections can change. All other CV text is left untouched. Skills without evidence are never added automatically.</p>

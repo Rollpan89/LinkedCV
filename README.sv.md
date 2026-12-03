@@ -103,7 +103,7 @@ Om mappen flyttas och Chrome skapar ett nytt tilläggs-ID behöver OAuth-kliente
 - `contextMenus`, `tabs`, `activeTab`: högerklicksmeny och öppna granskningssidan.
 - `https://www.linkedin.com/*`: läsa annonsen i den aktiva LinkedIn-fliken.
 - `https://generativelanguage.googleapis.com/*`: skicka annons och CV-innehåll till Gemini.
-- `https://www.googleapis.com/*`: kopiera Google Docs-filen och uppdatera dokumentet.
+- `https://www.googleapis.com/drive/v3/*`: kopiera Google Docs-filen och uppdatera dokumentet.
 
 **Google Drive-scope:** första versionen begär bred Drive-åtkomst för att kunna kopiera en befintlig mall som användaren anger med URL. Detta är en omfattande behörighet. En framtida, mer begränsad variant kan byggas med Google Picker och `drive.file`, men kräver ett separat filvalsflöde.
 

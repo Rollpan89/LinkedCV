@@ -10,6 +10,8 @@ import {
   resolveTemplates,
   wordDiff,
   generateSections,
+  generateCoverLetter,
+  createLetterDoc,
   discardCopiedDoc,
   extractDocId,
   getDoc,
@@ -64,6 +66,9 @@ const state = {
   selected: new Set(),
   proposals: null,
   edits: new Map(),
+  letter: "",
+  letterModel: "",
+  letterBusy: false,
   modelUsed: null,
   allowUnsupported: false,
   statusMessage: "",
@@ -819,6 +824,115 @@ async function create() {
   }
 }
 
+/* ---------------- Personligt brev ---------------- */
+
+/** Brevet får bara bygga på valda krav med stöd i CV:t, precis som CV-förslagen. */
+function letterProblem(text) {
+  if (!text.trim()) return t("The cover letter is empty.");
+  // Samma skyddsnät som för CV-förslagen: ett årtal eller en siffra som varken
+  // finns i CV:t eller annonsen är ett typiskt spår av påhittad erfarenhet.
+  const additions = findUnverifiedAdditions({
+    tag: t("Cover letter"),
+    original: "",
+    proposal: text,
+    cvText: state.fullCvText,
+    jobText: state.job?.description || state.job?.text || ""
+  }).filter(item => item.severity === "block");
+  if (additions.length) {
+    return t("The cover letter contains years or figures that are not in the CV or the ad: {list}. Remove them before saving, otherwise the letter says more than your CV supports.", { list: additions.map(item => item.term).join(", ") });
+  }
+  const violations = unapprovedViolations([{ tag: t("Cover letter"), text }]);
+  if (violations.length) {
+    return t("The cover letter mentions skills without evidence in the CV that you have not approved: {list}. Remove them, or allow unverified skills in Settings and select them deliberately.", { list: violations.map(item => item.name).join(", ") });
+  }
+  try {
+    assertSafeProposalText(t("Cover letter"), text);
+  } catch (error) {
+    return error;
+  }
+  return null;
+}
+
+async function generateLetter() {
+  if (state.busy || state.letterBusy) return;
+  $("letterError").hidden = true;
+  if (state.letter && !confirm(t("A new cover letter replaces the current text. Continue?"))) return;
+  const shortfall = await quotaShortfall(1);
+  if (shortfall !== null) {
+    renderErrorBox($("letterError"), quotaMessage(shortfall, 1));
+    return;
+  }
+  state.letterBusy = true;
+  $("generateLetter").disabled = true;
+  $("letterStatus").textContent = t("Gemini is writing the cover letter…");
+  try {
+    const result = await generateCoverLetter({
+      apiKey: state.settings.apiKey,
+      model: state.settings.model,
+      fallbackModels: state.settings.fallbackModels,
+      preferredModel: state.modelUsed,
+      job: jobPayload(),
+      fullCvText: state.fullCvText,
+      selectedRequirements: selectedItems(),
+      allowUnsupported: state.allowUnsupported,
+      language: state.settings.language
+    });
+    state.letter = result.text;
+    state.letterModel = result.modelUsed;
+    $("letterText").value = result.text;
+    $("letterEditor").hidden = false;
+    $("copyLetter").hidden = false;
+    const button = $("saveLetter");
+    button.hidden = false;
+    button.disabled = false;
+    button.textContent = t("Save the letter in Google Docs");
+    $("letterLink").hidden = true;
+    $("letterStatus").textContent = t("The cover letter was written with {model}.", { model: result.modelUsed });
+  } catch (error) {
+    state.letter = "";
+    $("letterStatus").textContent = "";
+    renderErrorBox($("letterError"), error, generateLetter);
+  } finally {
+    state.letterBusy = false;
+    $("generateLetter").disabled = false;
+    refreshUsageCounter();
+  }
+}
+
+async function saveLetter() {
+  const button = $("saveLetter");
+  $("letterError").hidden = true;
+  const text = $("letterText").value.trim();
+  const problem = letterProblem(text);
+  if (problem) {
+    renderErrorBox($("letterError"), problem);
+    return;
+  }
+  button.disabled = true;
+  button.textContent = t("Saving the cover letter…");
+  try {
+    const role = state.job.title || t("Cover letter");
+    const company = state.job.company || t("Company");
+    const title = `${t("Cover letter")} – ${role} – ${company}`.replace(/[\\/:*?"<>|]/g, "-").slice(0, 120);
+    const doc = await createLetterDoc({ title, text });
+    state.letter = text;
+    const link = $("letterLink");
+    link.hidden = false;
+    link.replaceChildren();
+    const anchor = document.createElement("a");
+    anchor.href = doc.url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.textContent = t("Open the cover letter in Google Docs ↗");
+    link.append(anchor);
+    button.textContent = t("Cover letter saved");
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = t("Try saving the cover letter again");
+    renderErrorBox($("letterError"), error, saveLetter);
+  }
+}
+
 $("requirementsList").addEventListener("change", event => {
   const input = event.target.closest("input[type=checkbox]");
   if (!input) return;
@@ -936,6 +1050,25 @@ $("copyDiagnostics").addEventListener("click", async () => {
   }
 });
 $("create").addEventListener("click", create);
+$("letterText").addEventListener("input", () => {
+  // Ett sparat brev får redigeras och sparas om: knappen ska aldrig låsas av en tidigare sparning.
+  const button = $("saveLetter");
+  button.disabled = false;
+  button.textContent = t("Save the letter in Google Docs");
+  $("letterError").hidden = true;
+});
+$("generateLetter").addEventListener("click", () => generateLetter());
+$("saveLetter").addEventListener("click", () => saveLetter());
+$("copyLetter").addEventListener("click", async () => {
+  const button = $("copyLetter");
+  try {
+    await navigator.clipboard.writeText($("letterText").value);
+    button.textContent = t("Copied the letter");
+    setTimeout(() => { button.textContent = t("Copy the letter"); }, 2500);
+  } catch {
+    renderErrorBox($("letterError"), t("Could not copy to the clipboard. Select the text and copy it manually."));
+  }
+});
 $("cancel").addEventListener("click", () => window.close());
 
 refreshUsageCounter();

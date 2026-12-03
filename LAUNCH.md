@@ -54,6 +54,21 @@ An unverified app with sensitive scopes shows the "Google hasn't verified this
 app" warning and is capped at 100 users. Either accept that for a soft launch or
 wait for verification before publishing.
 
+### OAuth client type and the extension ID
+
+The client ID in `manifest.json` must belong to an OAuth client of type
+**Chrome Extension**, and that client's Application ID must be the extension ID
+Chrome shows on `chrome://extensions`. When they differ, Chrome answers
+`bad client id` and no token is issued. Settings shows the ID of the loaded
+extension next to the Google button.
+
+An extension loaded from a folder without a `key` in the manifest gets an ID
+derived from the folder path, so it differs from the ID the Chrome Web Store
+assigns. Keep one Chrome Extension client with the folder ID for local testing
+and one with the store ID for the published version; the store rejects a
+manifest that contains `key`. A `key` value that is only 32 characters is an
+extension ID, not the public key the field expects.
+
 ## 2. Privacy policy and Chrome Web Store data disclosure
 
 - Host `PRIVACY.md` at a public URL and use that URL in both consoles.

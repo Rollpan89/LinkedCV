@@ -350,7 +350,37 @@ const SV = {
   "The tags are removed in the final copy anyway.": "Taggarna tas ändå bort i den färdiga kopian.",
   "Approve and create CV": "Godkänn och skapa CV",
   "Only text inside tagged sections can change. All other CV text is left untouched. Skills without evidence are never added automatically.": "Endast text inom taggade sektioner kan ändras. All annan CV-text lämnas orörd. Kompetenser utan belägg läggs aldrig automatiskt till.",
-  "Gemini": "Gemini"
+  "Gemini": "Gemini",
+  "Extension ID": "Tilläggs-ID",
+  "Chrome only signs in when the OAuth client in Google Cloud is of type Chrome Extension and its Application ID is exactly this extension ID. An extension loaded from a folder gets a new ID, so compare it with the console before you test.": "Chrome loggar bara in när OAuth-klienten i Google Cloud är av typen Chrome Extension och dess Application ID är exakt detta tilläggs-ID. Ett tillägg som laddas från en mapp får ett nytt ID, så jämför det med konsolen innan du testar.",
+  "{message} The OAuth client in Google Cloud must be of type Chrome Extension, and its Application ID must be the extension ID shown above.": "{message} OAuth-klienten i Google Cloud måste vara av typen Chrome Extension och dess Application ID måste vara tilläggs-ID:t ovan.",
+
+  // Personligt brev
+  "COVER LETTER": "PERSONLIGT BREV",
+  "A cover letter for this ad": "Ett personligt brev till annonsen",
+  "The letter is drafted from the ad and the CV you chose, using the same selected requirements. Edit it before saving, and nothing is sent to the employer.": "Brevet skrivs utifrån annonsen och det CV du valde, med samma valda krav. Redigera det innan du sparar, och inget skickas till arbetsgivaren.",
+  "Write a cover letter": "Skriv ett personligt brev",
+  "Cover letter (editable)": "Personligt brev (redigerbart)",
+  "Copy the letter": "Kopiera brevet",
+  "Copied the letter": "Brevet kopierat",
+  "Save the letter in Google Docs": "Spara brevet i Google Docs",
+  "Saving the cover letter…": "Sparar brevet…",
+  "Cover letter saved": "Brevet sparat",
+  "Try saving the cover letter again": "Försök spara brevet igen",
+  "Open the cover letter in Google Docs ↗": "Öppna brevet i Google Docs ↗",
+  "Cover letter": "Personligt brev",
+  "The cover letter is empty.": "Brevet är tomt.",
+  "A new cover letter replaces the current text. Continue?": "Ett nytt brev ersätter den text du har nu. Fortsätta?",
+  "Gemini is writing the cover letter…": "Gemini skriver brevet…",
+  "The cover letter was written with {model}.": "Brevet skrevs med {model}.",
+  "The Gemini response has no cover letter.": "Svaret från Gemini innehöll inget brev.",
+  "The cover letter from Gemini is too long to be usable.": "Brevet från Gemini är för långt för att vara användbart.",
+  "The cover letter contains years or figures that are not in the CV or the ad: {list}. Remove them before saving, otherwise the letter says more than your CV supports.": "Brevet innehåller årtal eller siffror som varken finns i CV:t eller annonsen: {list}. Ta bort dem innan du sparar, annars säger brevet mer än vad CV:t stöder.",
+  "The cover letter mentions skills without evidence in the CV that you have not approved: {list}. Remove them, or allow unverified skills in Settings and select them deliberately.": "Brevet nämner kompetenser som saknar belägg i CV:t och som du inte har godkänt: {list}. Ta bort dem, eller tillåt overifierade kompetenser i Inställningar och välj dem medvetet.",
+  "Could not copy to the clipboard. Select the text and copy it manually.": "Kunde inte kopiera till urklipp. Markera texten och kopiera den själv.",
+  "Google Docs returned no document id.": "Google Docs returnerade inget dokument-id.",
+  "The cover letter document does not match the text you approved.": "Brevdokumentet stämmer inte med texten du godkände.",
+  "The incomplete document was removed from Google Drive.": "Det ofullständiga dokumentet togs bort från Google Drive."
 };
 
 let current = DEFAULT_UI_LANGUAGE;

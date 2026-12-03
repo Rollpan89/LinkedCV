@@ -189,6 +189,8 @@ async function addTemplate() {
 async function load() {
   const settings = await readSettings();
   startI18n(settings);
+  // ID:t måste stämma med OAuth-klientens Application ID i Google Cloud.
+  $("extensionId").textContent = chrome.runtime?.id || t("unknown");
   $("apiKey").value = settings.apiKey || "";
   $("uiLanguage").value = UI_LANGUAGES.includes(settings.uiLanguage) ? settings.uiLanguage : DEFAULT_UI_LANGUAGE;
   $("allowUnsupportedSkills").checked = Boolean(settings.allowUnsupportedSkills);
@@ -294,7 +296,10 @@ $("connectGoogle").addEventListener("click", async () => {
     $("googleStatus").textContent = t("The Google account is connected.");
     await saveSettings(() => ({ googleConnectedAt: new Date().toISOString() }));
   } catch (error) {
-    $("googleStatus").textContent = error.message || t("Google sign-in failed.");
+    const message = error.message || t("Google sign-in failed.");
+    $("googleStatus").textContent = /bad client id/i.test(message)
+      ? t("{message} The OAuth client in Google Cloud must be of type Chrome Extension, and its Application ID must be the extension ID shown above.", { message })
+      : message;
   }
 });
 

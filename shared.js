@@ -1,6 +1,6 @@
 /* Delad logik: Gemini, Google Docs/Drive och redigeringssektioner. */
 import { t } from "./i18n.js";
-import { ANALYSIS_INSTRUCTION, sectionInstruction, CATEGORY_SYNONYMS, IMPORTANCE_SYNONYMS, STATUS_SYNONYMS, TEMPLATE_SECTIONS, YEAR_RANGE_PATTERN, ONGOING_YEAR, ANCHOR_STOPWORDS } from "./model-data.js";
+import { ANALYSIS_INSTRUCTION, sectionInstruction, coverLetterInstruction, CATEGORY_SYNONYMS, IMPORTANCE_SYNONYMS, STATUS_SYNONYMS, TEMPLATE_SECTIONS, YEAR_RANGE_PATTERN, ONGOING_YEAR, ANCHOR_STOPWORDS } from "./model-data.js";
 
 export const FREE_GEMINI_MODELS = [
   { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
@@ -10,6 +10,8 @@ export const FREE_GEMINI_MODELS = [
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.1-flash-lite"];
 const FREE_MODEL_IDS = new Set(FREE_GEMINI_MODELS.map(model => model.id));
+// Ett brev som är längre än så är troligen ett modellfel, inte ett personligt brev.
+const COVER_LETTER_LIMIT = 6000;
 
 export const CATEGORIES = ["technical", "tools", "methods", "personal", "experience", "education", "responsibility", "other"];
 export const IMPORTANCE_LEVELS = ["required", "preferred", "stack", "responsibility", "context"];
@@ -394,6 +396,38 @@ export async function generateSections({ apiKey, model, fallbackModels = [], pre
   }
   if (returned.size !== allowed.size) throw new Error(t("The Gemini response is missing one or more CV sections. No document was created."));
   return { sections: parsed.sections, modelUsed };
+}
+
+/**
+ * Personligt brev. Samma faktabank och samma urval som CV-förslagen, men fritext:
+ * brevet får aldrig bli en väg runt regeln att bara valda krav får lyftas fram.
+ */
+export async function generateCoverLetter({ apiKey, model, fallbackModels = [], preferredModel, job, fullCvText, selectedRequirements = [], allowUnsupported = false, language = DEFAULT_LANGUAGE }) {
+  const { parsed, modelUsed } = await callGeminiModels({
+    apiKey,
+    modelOrder: await rankedModelOrder([preferredModel, model, ...fallbackModels]),
+    systemInstruction: coverLetterInstruction(language),
+    temperature: 0.4,
+    userPayload: {
+      job_ad: job,
+      complete_cv_as_context: fullCvText,
+      selected_requirements: selectedRequirements.map(item => ({
+        name: item.name,
+        category: item.category,
+        importance: item.importance,
+        evidence: item.evidence,
+        status: item.status,
+        cvEvidence: item.cvEvidence,
+        recommendation: item.recommendation
+      })),
+      allow_unsupported_skills: Boolean(allowUnsupported)
+    }
+  });
+  const text = typeof parsed?.coverLetter === "string" ? parsed.coverLetter.replace(/\r\n/g, "\n").trim() : "";
+  if (!text) throw new Error(t("The Gemini response has no cover letter."));
+  if (text.length > COVER_LETTER_LIMIT) throw new Error(t("The cover letter from Gemini is too long to be usable."));
+  assertSafeProposalText(t("Cover letter"), text);
+  return { text, modelUsed };
 }
 
 /**
@@ -1270,6 +1304,38 @@ export async function discardCopiedDoc(fileId) {
     return true;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Skapar ett nytt dokument med brevtexten och läser tillbaka det, så att det som
+ * ligger i Drive är exakt den text användaren godkände. Ett dokument som inte kan
+ * verifieras tas bort i stället för att lämnas halvfärdigt.
+ */
+export async function createLetterDoc({ title, text }) {
+  const created = await googleRequest("https://docs.googleapis.com/v1/documents", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title })
+  });
+  const id = created?.documentId;
+  if (!id) throw new Error(t("Google Docs returned no document id."));
+  try {
+    await googleRequest(`https://docs.googleapis.com/v1/documents/${encodeURIComponent(id)}:batchUpdate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requests: [{ insertText: { location: { index: 1 }, text } }] })
+    });
+    const doc = await getDoc(id);
+    if (normalizeDocumentText(documentText(doc)) !== normalizeDocumentText(text)) {
+      throw new Error(t("The cover letter document does not match the text you approved."));
+    }
+    return { id, url: `https://docs.google.com/document/d/${id}/edit` };
+  } catch (error) {
+    const removed = await discardCopiedDoc(id);
+    throw new Error(removed
+      ? `${error.message}\n${t("The incomplete document was removed from Google Drive.")}`
+      : error.message);
   }
 }
 

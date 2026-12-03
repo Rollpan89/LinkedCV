@@ -1,4 +1,4 @@
-# CV Adapter – Chrome Extension (v1.0.0)
+# CV Adapter, Chrome extension (v1.0.0)
 
 A Manifest V3 extension that reads a LinkedIn job ad, analyses a Google Docs CV
 template with Gemini, shows the proposed changes for review and creates a
@@ -10,16 +10,20 @@ Swedish documentation: [README.sv.md](README.sv.md).
 
 ## What it does
 
-- **Capture an ad**: right-click a LinkedIn job page and choose **Adapt to CV**.
-  The ad text is read locally in the page, never by a remote server.
-- **Requirement analysis**: Gemini compares the ad with the full CV text and
+- **Capture an ad.** Right-click a LinkedIn job page and choose **Adapt to CV**.
+  The extension reads the ad text from the page and sends it to Gemini only when you start an analysis.
+- **Requirement analysis.** Gemini compares the ad with the full CV text and
   returns each requirement with evidence from the ad and from the CV.
-- **Your selection**: only the requirements you tick can influence the text.
+- **Your selection.** Only the requirements you tick can influence the text.
   Skills without evidence are blocked unless you explicitly allow them.
-- **Proposed changes**: a word-level diff per tagged section, editable before
+- **Proposed changes.** A word-level diff per tagged section, editable before
   approval, with consistency and fabrication checks.
-- **Create the copy**: only the text between `[TAG]` and `[/TAG]` is written to
+- **Create the copy.** Only the text between `[TAG]` and `[/TAG]` is written to
   the new document; the tags are removed and everything outside is untouched.
+- **Cover letter.** Write a cover letter for the same ad from the same CV and the
+  same selected requirements, edit it in the review page and save it as a new
+  Google Docs document. It is saved only when you approve it, and skills without
+  evidence in the CV stay out.
 
 ## Install (development)
 
@@ -68,13 +72,13 @@ handling, the review flow and the settings page.
 
 ## Project files
 
-- `manifest.json` – Manifest V3, permissions, OAuth, locales.
-- `background.js` – context menu, capture and opening the review page.
-- `content.js` – reads the job ad from the LinkedIn page.
-- `preview.js` / `preview.html` – requirement selection, diff and creation.
-- `options.js` / `options.html` – settings, templates, privacy controls.
-- `popup.js` / `popup.html` – latest CV and history.
-- `shared.js` – Gemini, Google Docs/Drive and template editing.
-- `i18n.js` – English source strings and the Swedish dictionary.
-- `_locales/` – extension name and description per browser language.
-- `LAUNCH.md` – the manual steps for Chrome Web Store and Google OAuth.
+- `manifest.json` holds Manifest V3, permissions, OAuth and locales.
+- `background.js` holds the context menu, capture and the opening of the review page.
+- `content.js` reads the job ad from the LinkedIn page.
+- `preview.js` and `preview.html` handle requirement selection, the diff and creation.
+- `options.js` and `options.html` hold settings, templates and privacy controls.
+- `popup.js` and `popup.html` show the latest CV and the history.
+- `shared.js` holds the Gemini, Google Docs/Drive and template editing code.
+- `i18n.js` holds the English source strings and the Swedish dictionary.
+- `_locales/` holds the extension name and description per browser language.
+- `LAUNCH.md` lists the manual steps for Chrome Web Store and Google OAuth.
